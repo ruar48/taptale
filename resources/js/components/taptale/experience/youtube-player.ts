@@ -157,25 +157,49 @@ export function useYouTubePlayer(videoId: string | null) {
                     return;
                 }
 
-                player.playVideo();
+                const hasTapped = () =>
+                    navigator.userActivation?.hasBeenActive ?? false;
 
-                window.setTimeout(() => {
-                    if (playingRef.current || playerRef.current !== player) {
-                        resolve(false);
-
-                        return;
-                    }
-
-                    player.mute();
+                const attempt = (tappedBefore: boolean) => {
                     player.playVideo();
-                    resolve(true);
-                }, 1200);
+
+                    window.setTimeout(() => {
+                        if (
+                            playingRef.current ||
+                            playerRef.current !== player
+                        ) {
+                            resolve(false);
+
+                            return;
+                        }
+
+                        // A tap while we waited allows sound after all.
+                        if (!tappedBefore && hasTapped()) {
+                            attempt(true);
+
+                            return;
+                        }
+
+                        player.mute();
+                        player.playVideo();
+                        resolve(true);
+                    }, 1200);
+                };
+
+                attempt(hasTapped());
             }),
         [],
     );
 
     const unmute = useCallback(() => {
         playerRef.current?.unMute();
+    }, []);
+
+    /** Turns a song that had to start muted into one heard from the start. */
+    const restartWithSound = useCallback(() => {
+        playerRef.current?.unMute();
+        playerRef.current?.seekTo(0, true);
+        playerRef.current?.playVideo();
     }, []);
 
     const seek = useCallback((seconds: number) => {
@@ -202,6 +226,7 @@ export function useYouTubePlayer(videoId: string | null) {
         play,
         autoplay,
         unmute,
+        restartWithSound,
         toggle,
         seek,
         readClock,

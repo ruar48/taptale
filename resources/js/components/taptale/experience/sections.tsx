@@ -29,6 +29,7 @@ import {
     NoteBackdrop,
     NoteEyebrow,
 } from '@/components/taptale/experience/note-decor';
+import { useSongAutoplay } from '@/components/taptale/experience/song-autoplay';
 import { SongPlayer } from '@/components/taptale/experience/song-player';
 import { VideoEditor } from '@/components/taptale/experience/video-editor';
 import {
@@ -45,6 +46,7 @@ import {
     embedFor,
     isSceneStyle,
     parseEventDate,
+    youTubeIdFor,
 } from '@/components/taptale/experience/config';
 import type { SectionKey } from '@/components/taptale/experience/config';
 import {
@@ -60,6 +62,7 @@ import {
     useExperience,
     useExperienceAudio,
 } from '@/components/taptale/experience/shared';
+import { useYouTubePlayer } from '@/components/taptale/experience/youtube-player';
 import { cn } from '@/lib/utils';
 
 export const ROTATIONS = [-6, 4, -3, 7, -5, 3, -7, 5, -2, 6, -4, 2];
@@ -1069,8 +1072,44 @@ function SongSection() {
 function PlayerSection() {
     const { experience, framePhotos, editable } = useExperience();
     const [cover = null] = framePhotos('player');
-    const { available, playing, toggle } = useExperienceAudio();
-    const embed = embedFor(experience.music_url);
+    const audio = useExperienceAudio();
+    const youTubeId = audio.available
+        ? null
+        : youTubeIdFor(experience.music_url);
+    const youTube = useYouTubePlayer(youTubeId);
+    const [muted, setMuted] = useState(false);
+    const embed = youTubeId ? null : embedFor(experience.music_url);
+    const available = audio.available || (!!youTubeId && youTube.ready);
+    const playing = youTubeId ? youTube.playing : audio.playing;
+
+    const restartWithSound = () => {
+        setMuted(false);
+        youTube.restartWithSound();
+    };
+
+    const toggle = () => {
+        if (!youTubeId) {
+            audio.toggle();
+        } else if (muted) {
+            restartWithSound();
+        } else {
+            youTube.toggle();
+        }
+    };
+
+    useSongAutoplay(!!youTubeId && youTube.ready, async (byVisitor) => {
+        if (byVisitor) {
+            restartWithSound();
+
+            return true;
+        }
+
+        const wasMuted = await youTube.autoplay();
+        setMuted(wasMuted);
+
+        return !wasMuted;
+    });
+
     const lines = (experience.message ?? '')
         .split('\n')
         .map((line) => line.trim())
@@ -1142,7 +1181,20 @@ function PlayerSection() {
                         <SkipForward className="size-6" fill="currentColor" />
                         <Repeat className="size-5 opacity-70" />
                     </div>
+                    {muted && playing && (
+                        <p className="mt-4 animate-pulse text-center text-xs font-semibold">
+                            Tap anywhere for sound
+                        </p>
+                    )}
                 </div>
+                {youTubeId && (
+                    <div className="mt-6 overflow-hidden rounded-2xl bg-black/20 shadow-xl">
+                        <div
+                            ref={youTube.containerRef}
+                            className="aspect-video min-h-[200px] w-full"
+                        />
+                    </div>
+                )}
                 {embed && (
                     <div
                         className={cn(

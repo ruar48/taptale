@@ -9,6 +9,10 @@ import type {
     PhotoFrame,
     PhotoFrameSection,
 } from '@/components/taptale/experience/photo-frames';
+import {
+    playWithSound,
+    useSongAutoplay,
+} from '@/components/taptale/experience/song-autoplay';
 import { cn } from '@/lib/utils';
 import type {
     DigitalExperience,
@@ -114,8 +118,8 @@ export function useExperienceAudio(): AudioState {
 }
 
 /**
- * Background song uploaded by the customer. Browsers only allow audio to
- * start after a tap, which the opening gate (or the music button) provides.
+ * Background song uploaded by the customer. It starts when the page opens,
+ * or on the visitor's first tap when the browser blocks sound until then.
  */
 export function AudioProvider({
     src,
@@ -140,6 +144,12 @@ export function AudioProvider({
             .catch(() => setPlaying(false));
     };
 
+    useSongAutoplay(!!src, (byVisitor) =>
+        audioRef.current
+            ? playWithSound(audioRef.current, byVisitor)
+            : Promise.resolve(true),
+    );
+
     const toggle = () => {
         const audio = audioRef.current;
 
@@ -147,7 +157,9 @@ export function AudioProvider({
             return;
         }
 
-        if (audio.paused) {
+        if (audio.muted && !audio.paused) {
+            audio.muted = false;
+        } else if (audio.paused) {
             play();
         } else {
             audio.pause();

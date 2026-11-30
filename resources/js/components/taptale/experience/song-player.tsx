@@ -10,6 +10,10 @@ import {
     useExperience,
     useExperienceAudio,
 } from '@/components/taptale/experience/shared';
+import {
+    playWithSound,
+    useSongAutoplay,
+} from '@/components/taptale/experience/song-autoplay';
 import { useYouTubePlayer } from '@/components/taptale/experience/youtube-player';
 import { cn } from '@/lib/utils';
 import { lookup } from '@/routes/songs';
@@ -624,11 +628,45 @@ export function SongPlayer({ compact = false }: { compact?: boolean }) {
     };
 
     /*
-     * Start the song once, the first time the visitor scrolls the player
-     * into view. A song that already started (from the opening gate, or one
-     * the visitor paused) is left alone. Browsers block sound until the
-     * visitor has tapped the page, so then it starts muted and shows
-     * "Tap for sound".
+     * The song starts when the page opens. An uploaded song is started by
+     * the AudioProvider; a song inside a gift waits for the gift to open.
+     */
+    useSongAutoplay(
+        !compact && canPlay && source !== 'upload',
+        async (byVisitor) => {
+            if (source === 'youtube') {
+                autoplayedRef.current = true;
+
+                if (byVisitor) {
+                    setMuted(false);
+                    youTube.restartWithSound();
+
+                    return true;
+                }
+
+                const wasMuted = await youTube.autoplay();
+                setMuted(wasMuted);
+
+                return !wasMuted;
+            }
+
+            const preview = previewRef.current;
+
+            if (!preview) {
+                return true;
+            }
+
+            const started = await playWithSound(preview, byVisitor);
+            setPreviewPlaying(!preview.paused);
+
+            return started;
+        },
+    );
+
+    /*
+     * While the browser still blocks sound, scrolling the player into view
+     * starts the song muted (once) and shows "Tap for sound". A song that
+     * already started, or one the visitor paused, is left alone.
      */
     useEffect(() => {
         if (!opened || !inView || !canPlay || autoplayedRef.current) {
