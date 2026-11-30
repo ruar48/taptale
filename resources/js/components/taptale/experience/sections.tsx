@@ -1082,16 +1082,19 @@ function PlayerSection() {
     const available = audio.available || (!!youTubeId && youTube.ready);
     const playing = youTubeId ? youTube.playing : audio.playing;
 
-    const restartWithSound = () => {
+    const restartWithSound = async () => {
         setMuted(false);
-        youTube.restartWithSound();
+        const isHeard = await youTube.restartWithSound();
+        setMuted(!isHeard);
+
+        return isHeard;
     };
 
     const toggle = () => {
         if (!youTubeId) {
             audio.toggle();
         } else if (muted) {
-            restartWithSound();
+            void restartWithSound();
         } else {
             youTube.toggle();
         }
@@ -1099,9 +1102,7 @@ function PlayerSection() {
 
     useSongAutoplay(!!youTubeId && youTube.ready, async (byVisitor) => {
         if (byVisitor) {
-            restartWithSound();
-
-            return true;
+            return restartWithSound();
         }
 
         const wasMuted = await youTube.autoplay();
@@ -1181,11 +1182,6 @@ function PlayerSection() {
                         <SkipForward className="size-6" fill="currentColor" />
                         <Repeat className="size-5 opacity-70" />
                     </div>
-                    {muted && playing && (
-                        <p className="mt-4 animate-pulse text-center text-xs font-semibold">
-                            Tap anywhere for sound
-                        </p>
-                    )}
                 </div>
                 {youTubeId && (
                     <div className="mt-6 overflow-hidden rounded-2xl bg-black/20 shadow-xl">

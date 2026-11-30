@@ -31,6 +31,7 @@ export function useSongAutoplay(
         }
 
         let cancelled = false;
+        let trying = false;
 
         const stop = () =>
             GESTURES.forEach((gesture) =>
@@ -38,7 +39,9 @@ export function useSongAutoplay(
             );
 
         const run = async (byVisitor: boolean) => {
+            trying = true;
             const started = await attemptRef.current(byVisitor);
+            trying = false;
 
             if (cancelled || startedRef.current) {
                 return;
@@ -57,11 +60,16 @@ export function useSongAutoplay(
         function onGesture(event: Event) {
             const target = event.target instanceof Element ? event.target : null;
 
+            /* Lifting the finger after a scroll does not allow sound. */
+            const allowsSound = navigator.userActivation?.isActive ?? true;
+
             /*
              * Buttons are left to their click, so a play button is not
              * started by the touch and then paused by the click after it.
              */
             if (
+                trying ||
+                !allowsSound ||
                 target?.closest('video') ||
                 (event.type !== 'click' && target?.closest(CONTROLS))
             ) {

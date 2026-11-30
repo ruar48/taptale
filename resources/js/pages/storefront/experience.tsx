@@ -130,9 +130,19 @@ export default function Experience({
                   description: "Move your flowers to this spot.",
               }
             : null;
+    /*
+     * Browsers only allow sound after a tap, so a page with a song always
+     * opens with one, even when its design has no opening of its own.
+     */
+    const hasSong = !!(
+        experience.audio_url ||
+        experience.music_url ||
+        experience.song_title
+    );
+    const gate = preset.gate ?? (hasSong ? "tap" : null);
     const [opened, setOpened] = useState(
         () =>
-            preset.gate === null ||
+            gate === null ||
             (typeof window !== "undefined" &&
                 new URLSearchParams(window.location.search).get("intro") ===
                     "0"),
@@ -619,9 +629,9 @@ export default function Experience({
                         </div>
                     )}
 
-                    {!opened && preset.gate && (
+                    {!opened && gate && (
                         <Gate
-                            kind={preset.gate}
+                            kind={gate}
                             onOpen={() => setOpened(true)}
                         />
                     )}

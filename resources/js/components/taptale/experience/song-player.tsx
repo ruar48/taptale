@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { Loader2, Music, Pause, Play, Upload, VolumeX } from 'lucide-react';
+import { Loader2, Music, Pause, Play, Upload } from 'lucide-react';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent, RefObject } from 'react';
 import ExperienceAudioController from '@/actions/App/Http/Controllers/Account/ExperienceAudioController';
@@ -639,9 +639,10 @@ export function SongPlayer({ compact = false }: { compact?: boolean }) {
 
                 if (byVisitor) {
                     setMuted(false);
-                    youTube.restartWithSound();
+                    const isHeard = await youTube.restartWithSound();
+                    setMuted(!isHeard);
 
-                    return true;
+                    return isHeard;
                 }
 
                 const wasMuted = await youTube.autoplay();
@@ -665,8 +666,8 @@ export function SongPlayer({ compact = false }: { compact?: boolean }) {
 
     /*
      * While the browser still blocks sound, scrolling the player into view
-     * starts the song muted (once) and shows "Tap for sound". A song that
-     * already started, or one the visitor paused, is left alone.
+     * starts the song muted (once); their next tap turns the sound on. A song
+     * that already started, or one the visitor paused, is left alone.
      */
     useEffect(() => {
         if (!opened || !inView || !canPlay || autoplayedRef.current) {
@@ -853,15 +854,6 @@ export function SongPlayer({ compact = false }: { compact?: boolean }) {
                             musicUrl={experience.music_url}
                             playsPreview={source === 'preview'}
                         />
-                        {muted && playing && (
-                            <button
-                                type="button"
-                                onClick={unmute}
-                                className="mt-2 inline-flex animate-pulse items-center gap-1.5 rounded-full bg-[var(--x-accent)] px-3 py-1 text-xs font-semibold text-[var(--x-accent-ink)] shadow-md"
-                            >
-                                <VolumeX className="size-3.5" /> Tap for sound
-                            </button>
-                        )}
                     </div>
                 </div>
             </div>

@@ -6,6 +6,7 @@ type YouTubePlayer = {
     pauseVideo: () => void;
     mute: () => void;
     unMute: () => void;
+    isMuted: () => boolean;
     seekTo: (seconds: number, allowSeekAhead: boolean) => void;
     getCurrentTime: () => number;
     getDuration: () => number;
@@ -75,6 +76,7 @@ export function useYouTubePlayer(videoId: string | null) {
     const [ready, setReady] = useState(false);
     const [playing, setPlaying] = useState(false);
     const playingRef = useRef(false);
+    const pausedByVisitorRef = useRef(false);
 
     useEffect(() => {
         const container = containerRef.current;
@@ -129,6 +131,8 @@ export function useYouTubePlayer(videoId: string | null) {
         if (!player) {
             return;
         }
+
+        pausedByVisitorRef.current = playing;
 
         if (playing) {
             player.pauseVideo();
@@ -195,12 +199,44 @@ export function useYouTubePlayer(videoId: string | null) {
         playerRef.current?.unMute();
     }, []);
 
-    /** Turns a song that had to start muted into one heard from the start. */
-    const restartWithSound = useCallback(() => {
-        playerRef.current?.unMute();
-        playerRef.current?.seekTo(0, true);
-        playerRef.current?.playVideo();
-    }, []);
+    /**
+     * Turns a song that had to start muted into one heard from the start.
+     * Resolves false (and goes on muted) when the browser still refuses.
+     */
+    const restartWithSound = useCallback(
+        () =>
+            new Promise<boolean>((resolve) => {
+                const player = playerRef.current;
+
+                if (!player) {
+                    resolve(false);
+
+                    return;
+                }
+
+                pausedByVisitorRef.current = false;
+                player.unMute();
+                player.seekTo(0, true);
+                player.playVideo();
+
+                window.setTimeout(() => {
+                    if (
+                        playerRef.current !== player ||
+                        pausedByVisitorRef.current ||
+                        (playingRef.current && !player.isMuted())
+                    ) {
+                        resolve(true);
+
+                        return;
+                    }
+
+                    player.mute();
+                    player.playVideo();
+                    resolve(false);
+                }, 1500);
+            }),
+        [],
+    );
 
     const seek = useCallback((seconds: number) => {
         playerRef.current?.seekTo(seconds, true);
