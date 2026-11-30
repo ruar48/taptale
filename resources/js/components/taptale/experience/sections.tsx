@@ -21,6 +21,7 @@ import { FilmRoll } from '@/components/taptale/experience/film-strip';
 import type { FilmFrame } from '@/components/taptale/experience/film-strip';
 import { FlowerPicker } from '@/components/taptale/experience/flower-picker';
 import { FlowerScene } from '@/components/taptale/experience/flower-scenes';
+import { LetterEnvelope } from '@/components/taptale/experience/letter-envelope';
 import { NightGarden } from '@/components/taptale/experience/night-garden';
 import { SongPlayer } from '@/components/taptale/experience/song-player';
 import { VideoEditor } from '@/components/taptale/experience/video-editor';
@@ -333,7 +334,7 @@ function Note() {
                         frame={{ section: 'note', index: 0 }}
                     />
                 </Reveal>
-                <Reveal delay={150}>
+                <Reveal delay={150} className="text-center">
                     <Eyebrow>{preset.labels?.note ?? 'A little note'}</Eyebrow>
                     <EditableText
                         block
@@ -345,21 +346,9 @@ function Note() {
                     >
                         To {experience.recipient_name},
                     </EditableText>
-                    <EditableText
-                        block
-                        multiline
-                        field="message"
-                        value={experience.message}
-                        placeholder="Tap to write your letter"
-                        label="Your letter"
-                        className="mt-4 space-y-3 leading-relaxed text-[var(--x-muted)]"
-                    >
-                        {parts.map((part, index) => (
-                            <p key={index} className="whitespace-pre-line">
-                                {part}
-                            </p>
-                        ))}
-                    </EditableText>
+                    <div className="mt-8">
+                        <LetterEnvelope parts={parts} />
+                    </div>
                 </Reveal>
             </div>
         </SectionShell>

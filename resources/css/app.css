@@ -563,3 +563,139 @@
         opacity: 0;
     }
 }
+
+/*
+ * The letter envelope: the flap lifts, then the letter slides out while the
+ * envelope moves down to make room. Closing plays it the other way around.
+ */
+.letter-envelope {
+    --envelope-flap-delay: 0.55s;
+    --envelope-letter-delay: 0s;
+    width: 100%;
+    max-width: 23rem;
+    margin-inline: auto;
+    transition: padding-top 0.8s cubic-bezier(0.22, 1, 0.36, 1)
+        var(--envelope-letter-delay);
+}
+
+.letter-envelope:not([data-stage="closed"]) {
+    --envelope-flap-delay: 0s;
+    --envelope-letter-delay: 0.45s;
+    padding-top: 56%;
+}
+
+.letter-envelope-back {
+    background: color-mix(in oklab, var(--x-accent) 72%, black);
+}
+
+.letter-envelope-side {
+    background: color-mix(in oklab, var(--x-accent) 92%, black);
+}
+
+.letter-envelope-pocket {
+    background: color-mix(in oklab, var(--x-accent) 98%, white);
+}
+
+.letter-envelope-flap {
+    z-index: 30;
+    background: linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--x-accent) 88%, white),
+        color-mix(in oklab, var(--x-accent) 86%, black)
+    );
+    transition:
+        transform 0.6s ease-in-out var(--envelope-flap-delay),
+        z-index 0s linear calc(var(--envelope-flap-delay) + 0.3s);
+}
+
+.letter-envelope:not([data-stage="closed"]) .letter-envelope-flap {
+    z-index: 5;
+    transform: rotateX(180deg);
+}
+
+.letter-envelope-seal {
+    transition:
+        opacity 0.25s ease var(--envelope-flap-delay),
+        transform 0.25s ease var(--envelope-flap-delay);
+}
+
+.letter-envelope:not([data-stage="closed"]) .letter-envelope-seal {
+    opacity: 0;
+    transform: scale(0.6);
+}
+
+.letter-envelope-letter {
+    height: 90%;
+    transition:
+        height 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--envelope-letter-delay),
+        transform 0.55s cubic-bezier(0.5, 0, 0.2, 1),
+        opacity 0.2s ease;
+}
+
+.letter-envelope:not([data-stage="closed"]) .letter-envelope-letter {
+    height: 178%;
+}
+
+.letter-envelope[data-stage="pulled"] .letter-envelope-letter {
+    opacity: 0;
+    transform: translateY(-62%);
+    transition:
+        transform 0.55s cubic-bezier(0.5, 0, 0.2, 1),
+        opacity 0.2s ease 0.35s;
+}
+
+.letter-sheet-overlay {
+    animation: letter-sheet-fade 0.3s ease-out reverse;
+}
+
+.letter-sheet-overlay[data-state="closed"] {
+    animation: letter-sheet-fade-out 0.3s ease-in forwards;
+}
+
+.letter-sheet-scroll[data-state="closed"] {
+    animation: letter-sheet-fade-out 0.3s ease-in forwards;
+}
+
+.letter-sheet {
+    transform-origin: 50% 0;
+    animation: letter-sheet-unfold 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.letter-sheet-scroll[data-state="closed"] .letter-sheet {
+    animation: letter-sheet-drop 0.3s ease-in forwards;
+}
+
+@keyframes letter-sheet-unfold {
+    from {
+        opacity: 0;
+        transform: translateY(30vh) scale(0.6) rotate(-2deg);
+        clip-path: inset(0 0 70% 0);
+    }
+    45% {
+        opacity: 1;
+        transform: translateY(0) scale(0.92) rotate(0deg);
+        clip-path: inset(0 0 60% 0);
+    }
+    to {
+        transform: none;
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+@keyframes letter-sheet-drop {
+    to {
+        transform: translateY(30vh) scale(0.6);
+    }
+}
+
+@keyframes letter-sheet-fade {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes letter-sheet-fade-out {
+    to {
+        opacity: 0;
+    }
+}
