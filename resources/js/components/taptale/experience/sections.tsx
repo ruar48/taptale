@@ -23,6 +23,12 @@ import { FlowerPicker } from '@/components/taptale/experience/flower-picker';
 import { FlowerScene } from '@/components/taptale/experience/flower-scenes';
 import { LetterEnvelope } from '@/components/taptale/experience/letter-envelope';
 import { NightGarden } from '@/components/taptale/experience/night-garden';
+import {
+    DoodleHeart,
+    DoodleSparks,
+    NoteBackdrop,
+    NoteEyebrow,
+} from '@/components/taptale/experience/note-decor';
 import { SongPlayer } from '@/components/taptale/experience/song-player';
 import { VideoEditor } from '@/components/taptale/experience/video-editor';
 import {
@@ -324,30 +330,61 @@ function Note() {
     }
 
     return (
-        <SectionShell>
-            <div className="grid items-center gap-10 md:grid-cols-[0.9fr_1.1fr]">
-                <Reveal>
-                    <Polaroid
-                        src={photo}
-                        rotate={-4}
-                        className="mx-auto w-64 sm:w-72"
-                        frame={{ section: 'note', index: 0 }}
-                    />
-                </Reveal>
-                <Reveal delay={150} className="text-center">
-                    <Eyebrow>{preset.labels?.note ?? 'A little note'}</Eyebrow>
+        <SectionShell backdrop={<NoteBackdrop />}>
+            <Reveal className="text-center">
+                <NoteEyebrow>
+                    {preset.labels?.note ?? 'A little note'}
+                </NoteEyebrow>
+                <div className="relative mx-auto mt-4 w-fit max-w-full px-10 sm:px-20">
                     <EditableText
                         block
                         field="recipient_name"
                         value={experience.recipient_name}
                         placeholder="Add their name"
                         label="Their name"
-                        className="mt-3 font-display text-4xl"
+                        className="text-4xl font-semibold tracking-tight break-words text-[color-mix(in_oklab,var(--x-ink)_60%,var(--x-accent))] sm:text-5xl"
                     >
                         To {experience.recipient_name},
                     </EditableText>
-                    <div className="mt-8">
+                    <DoodleHeart className="absolute -top-1 -right-1 size-9 rotate-6 text-[var(--x-accent)] sm:size-14" />
+                    <svg
+                        aria-hidden
+                        viewBox="0 0 200 16"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                        strokeLinecap="round"
+                        className="mx-auto mt-2 h-4 w-44 text-[var(--x-accent)]"
+                    >
+                        <path d="M4 13C40 4 80 3 112 5M150 8c12 2 24 2 36 0" />
+                    </svg>
+                </div>
+            </Reveal>
+            <div className="mt-12 grid items-center gap-14 md:mt-6 md:grid-cols-[0.9fr_1.1fr] md:gap-10">
+                <Reveal>
+                    <div className="relative mx-auto w-64 text-[var(--x-accent)] sm:w-80 md:w-full md:max-w-80">
+                        <DoodleSparks className="absolute -top-8 -left-8 size-10 lg:-left-14 lg:size-12" />
+                        <Polaroid
+                            src={photo}
+                            rotate={-8}
+                            className="rounded-md p-4 pb-5"
+                            frame={{ section: 'note', index: 0 }}
+                            caption={
+                                <span className="inline-flex items-center gap-2 px-2 font-script text-3xl leading-snug text-[#6B3F4C] not-italic">
+                                    Good memories
+                                    <DoodleHeart className="size-5" />
+                                </span>
+                            }
+                        />
+                        <DoodleHeart className="absolute -top-6 left-4 size-8" />
+                        <DoodleHeart className="absolute top-6 -right-14 hidden size-8 animate-float rotate-6 opacity-70 lg:block" />
+                    </div>
+                </Reveal>
+                <Reveal delay={150}>
+                    <div className="relative flex items-center md:min-h-[40rem]">
                         <LetterEnvelope parts={parts} />
+                        <DoodleHeart className="absolute top-8 -right-4 hidden size-8 animate-float text-[var(--x-accent)] lg:block" />
+                        <DoodleHeart className="absolute top-20 -right-10 hidden size-5 rotate-12 animate-float-slow text-[var(--x-accent)] lg:block" />
                     </div>
                 </Reveal>
             </div>

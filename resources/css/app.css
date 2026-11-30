@@ -572,7 +572,7 @@
     --envelope-flap-delay: 0.55s;
     --envelope-letter-delay: 0s;
     width: 100%;
-    max-width: 23rem;
+    max-width: 29rem;
     margin-inline: auto;
     transition: padding-top 0.8s cubic-bezier(0.22, 1, 0.36, 1)
         var(--envelope-letter-delay);
@@ -581,7 +581,7 @@
 .letter-envelope:not([data-stage="closed"]) {
     --envelope-flap-delay: 0s;
     --envelope-letter-delay: 0.45s;
-    padding-top: 56%;
+    padding-top: 60%;
 }
 
 .letter-envelope-back {
@@ -589,11 +589,18 @@
 }
 
 .letter-envelope-side {
-    background: color-mix(in oklab, var(--x-accent) 92%, black);
+    fill: color-mix(in oklab, var(--x-accent) 90%, black);
+    filter: drop-shadow(0 0 5px rgb(0 0 0 / 0.16));
 }
 
 .letter-envelope-pocket {
-    background: color-mix(in oklab, var(--x-accent) 98%, white);
+    stroke: color-mix(in oklab, var(--x-accent) 78%, white);
+    stroke-width: 1.5px;
+    filter: drop-shadow(0 -3px 5px rgb(0 0 0 / 0.22));
+}
+
+.letter-envelope-button {
+    background: color-mix(in oklab, var(--x-accent) 52%, #2a0f1c);
 }
 
 .letter-envelope-flap {
@@ -614,18 +621,21 @@
 }
 
 .letter-envelope-seal {
-    transition:
-        opacity 0.25s ease var(--envelope-flap-delay),
-        transform 0.25s ease var(--envelope-flap-delay);
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.letter-envelope:not([data-stage="closed"]) .letter-envelope-seal {
-    opacity: 0;
-    transform: scale(0.6);
+.letter-envelope:hover .letter-envelope-seal {
+    transform: scale(1.08);
 }
 
 .letter-envelope-letter {
     height: 90%;
+    transform-origin: 50% 100%;
+    background: linear-gradient(
+        180deg,
+        var(--x-paper),
+        color-mix(in oklab, var(--x-paper) 92%, var(--x-accent))
+    );
     transition:
         height 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--envelope-letter-delay),
         transform 0.55s cubic-bezier(0.5, 0, 0.2, 1),
@@ -633,7 +643,8 @@
 }
 
 .letter-envelope:not([data-stage="closed"]) .letter-envelope-letter {
-    height: 178%;
+    height: 195%;
+    transform: rotate(-1.5deg);
 }
 
 .letter-envelope[data-stage="pulled"] .letter-envelope-letter {
